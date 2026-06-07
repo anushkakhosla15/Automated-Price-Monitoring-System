@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PriceDrop – Smart Price Monitor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/png" href="https://img.icons8.com/neon-like/96/000000/tags.png">
+</head>
+<body>
+<div class="layout">
+
+    <!-- ══ SIDEBAR ══════════════════════════════════════ -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <span class="brand-name">PriceDrop</span>
+        </div>
+
+        <nav class="sidebar-nav">
+            <p class="nav-label">MENU</p>
+
+            <a class="nav-item active" data-page="dashboard" href="#">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5" fill="currentColor"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1.5" fill="currentColor" opacity=".5"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1.5" fill="currentColor" opacity=".5"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1.5" fill="currentColor" opacity=".5"/>
+                </svg>
+                Dashboard
+            </a>
+
+            <a class="nav-item" data-page="products" href="#">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none">
+                    <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                Products
+                <span class="nav-badge" id="nav-product-count">0</span>
+            </a>
+
+            <a class="nav-item" data-page="alerts" href="#">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none">
+                    <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Alerts
+                <span class="nav-badge nav-badge--red hidden" id="nav-alerts-count">0</span>
+            </a>
+
+            <a class="nav-item" data-page="analytics" href="#">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none">
+                    <path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Analytics
+            </a>
+        </nav>
+
+        <div class="sidebar-cta">
+            <p class="cta-title">Auto-scan <span>enabled</span></p>
+            <p class="cta-sub">Prices refresh every 8 min</p>
+            <button class="btn-cta" id="btn-scan-all">⚡ Scan All Now</button>
+        </div>
+    </aside>
+
+    <!-- ══ MAIN WRAP ════════════════════════════════════ -->
+    <div class="main-wrap">
+
+        <!-- Topbar -->
+        <header class="topbar">
+            <div class="topbar-search">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="#8e8e93" stroke-width="2"/><path d="M21 21l-4.35-4.35" stroke="#8e8e93" stroke-width="2" stroke-linecap="round"/></svg>
+                <input type="text" placeholder="Search products…" id="search-input">
+                <kbd>⌘K</kbd>
+            </div>
+            <div class="topbar-right">
+                <div class="status-pill" id="connection-status">
+                    <span class="status-dot online"></span>
+                    <span>Scanner Active</span>
+                </div>
+
+                <div class="topbar-avatar">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+                </div>
+            </div>
+        </header>
+
+        <!-- ── PAGE: DASHBOARD ─────────────────────────── -->
+        <main class="page" id="page-dashboard">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Dashboard</h1>
+                    <p class="page-sub">Track, monitor, and get alerted on price drops in real time.</p>
+                </div>
+                <div class="page-actions">
+                    <button class="btn btn-primary" id="btn-add-product-open">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="white" stroke-width="2.5" stroke-linecap="round"/></svg>
+                        Add Product
+                    </button>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card stat-card--green">
+                    <div class="stat-top"><span class="stat-label">Total Monitored</span><button class="stat-arrow">↗</button></div>
+                    <div class="stat-value" id="stat-total">0</div>
+                    <div class="stat-foot">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M23 6l-9.5 9.5-5-5L1 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                        Live tracking active
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top"><span class="stat-label">Target Met</span><button class="stat-arrow">↗</button></div>
+                    <div class="stat-value" id="stat-target-met">0</div>
+                    <div class="stat-foot">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M23 6l-9.5 9.5-5-5L1 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                        Price below target
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top"><span class="stat-label">Price Drops</span><button class="stat-arrow">↗</button></div>
+                    <div class="stat-value" id="stat-drops">0</div>
+                    <div class="stat-foot">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M23 6l-9.5 9.5-5-5L1 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                        Since last scan
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top"><span class="stat-label">Total Saving</span><button class="stat-arrow">↗</button></div>
+                    <div class="stat-value" id="stat-saving">₹0</div>
+                    <div class="stat-foot">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M23 6l-9.5 9.5-5-5L1 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                        vs target price
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-grid">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2 class="panel-title">Monitored Products</h2>
+                            <p class="panel-sub"><span id="product-count">0</span> products tracked</p>
+                        </div>
+                        <button class="btn btn-outline btn-sm" id="btn-add-product-open-2">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+                            Add
+                        </button>
+                    </div>
+                    <div class="products-list" id="products-grid-dash">
+                        <div class="empty-state" id="empty-state-dash">
+                            <div class="empty-icon">📭</div>
+                            <h3>Nothing here yet</h3>
+                            <p>Click <strong>Add Product</strong> to start monitoring prices.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel logs-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2 class="panel-title">Event Stream</h2>
+                            <p class="panel-sub">Live scraper activity</p>
+                        </div>
+                        <button class="btn-ghost" id="btn-clear-logs">Clear</button>
+                    </div>
+                    <div class="console-box" id="console-box">
+                        <div class="console-line system-line">[SYSTEM] PriceDrop initialized. Ready.</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ── PAGE: PRODUCTS ─────────────────────────── -->
+        <main class="page hidden" id="page-products">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Products</h1>
+                    <p class="page-sub">All products currently being monitored.</p>
+                </div>
+                <div class="page-actions">
+                    <div class="filter-tabs" id="products-filter">
+                        <button class="filter-tab active" data-filter="all">All</button>
+                        <button class="filter-tab" data-filter="target-met">Target Met</button>
+                        <button class="filter-tab" data-filter="monitoring">Monitoring</button>
+                    </div>
+                    <button class="btn btn-primary" id="btn-add-product-open-3">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="white" stroke-width="2.5" stroke-linecap="round"/></svg>
+                        Add Product
+                    </button>
+                </div>
+            </div>
+
+            <div class="panel" style="overflow:visible">
+                <div class="products-table-header">
+                    <span>Product</span>
+                    <span>Current Price</span>
+                    <span>Target Price</span>
+                    <span>Trend</span>
+                    <span>Status</span>
+                    <span>Actions</span>
+                </div>
+                <div id="products-table-body">
+                    <div class="empty-state" id="empty-state-products">
+                        <div class="empty-icon">📋</div>
+                        <h3>No products yet</h3>
+                        <p>Add a product URL to start tracking.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ── PAGE: ALERTS ──────────────────────────── -->
+        <main class="page hidden" id="page-alerts">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Alerts</h1>
+                    <p class="page-sub">Price drop events and notifications history.</p>
+                </div>
+                <button class="btn btn-outline" id="btn-clear-alerts">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Clear All
+                </button>
+            </div>
+
+            <div class="alerts-grid" id="alerts-list">
+                <div class="empty-state" id="empty-state-alerts">
+                    <div class="empty-icon">�</div>
+                    <h3>No alerts yet</h3>
+                    <p>Price drops and target events will appear here automatically.</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- ── PAGE: ANALYTICS ────────────────────────── -->
+        <main class="page hidden" id="page-analytics">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Analytics</h1>
+                    <p class="page-sub">Overview of all price history and trends.</p>
+                </div>
+            </div>
+
+            <div class="stats-grid" style="margin-bottom:0">
+                <div class="stat-card stat-card--green">
+                    <div class="stat-top"><span class="stat-label">Total Products</span></div>
+                    <div class="stat-value" id="ana-total">0</div>
+                    <div class="stat-foot">Being monitored</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top"><span class="stat-label">With Price Data</span></div>
+                    <div class="stat-value" id="ana-with-price">0</div>
+                    <div class="stat-foot">Have current price</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top"><span class="stat-label">Alerts Fired</span></div>
+                    <div class="stat-value" id="ana-alerts">0</div>
+                    <div class="stat-foot">Total notifications</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top"><span class="stat-label">Avg. Drop</span></div>
+                    <div class="stat-value" id="ana-avg-drop">0%</div>
+                    <div class="stat-foot">Across all drops</div>
+                </div>
+            </div>
+
+            <div class="panel" id="analytics-panel">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title">Price History per Product</h2>
+                        <p class="panel-sub">Sparkline history for each monitored item</p>
+                    </div>
+                </div>
+                <div id="analytics-body" class="analytics-grid">
+                    <div class="empty-state">
+                        <div class="empty-icon">📊</div>
+                        <h3>No data yet</h3>
+                        <p>Add products and run scans to see price history here.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+    </div><!-- /main-wrap -->
+</div><!-- /layout -->
+
+<!-- ══ MODAL: ADD PRODUCT ══════════════════════════ -->
+<div class="modal-overlay hidden" id="modal-overlay">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Monitor a Product</h3>
+            <button class="modal-close" id="modal-close">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+        </div>
+        <form id="add-product-form" class="modal-body">
+            <div class="form-group">
+                <label for="product-url">Product URL</label>
+                <input type="url" id="product-url" placeholder="https://amazon.in/dp/..." required autocomplete="off">
+                <span class="helper-text">Supports Amazon, Flipkart, books.toscrape.com and more.</span>
+            </div>
+            <div class="form-group">
+                <label for="target-price">Target Price (₹)</label>
+                <input type="number" id="target-price" placeholder="999.00" step="0.01" min="0.01" required>
+            </div>
+            <div class="advanced-drawer">
+                <button type="button" class="drawer-trigger" id="drawer-trigger">
+                    Advanced Options
+                    <svg class="drawer-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+                <div class="drawer-content hidden" id="drawer-content">
+                    <div class="form-group" style="margin-top:12px">
+                        <label for="css-selector">Custom CSS Selector (optional)</label>
+                        <input type="text" id="css-selector" placeholder=".price_color or #priceblock_ourprice" autocomplete="off">
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full" id="btn-add-product">
+                Start Monitoring
+            </button>
+        </form>
+    </div>
+</div>
+
+
+
+<!-- Toast -->
+<div id="toast" class="toast hidden">
+    <div class="toast-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <span id="toast-message">Notification</span>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
